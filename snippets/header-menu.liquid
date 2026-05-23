@@ -113,10 +113,13 @@
               {% else %}
                 <span
                   onclick="openMenu({{ forloop.index }})"
+                  onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMenu({{ forloop.index }}); }"
                   data-skip-node-update="true"
                   class="menu-list__link{% if link.active %} menu-list__link--active{% endif %}"
                   aria-controls="submenu-{{ forloop.index }}"
                   aria-haspopup="true"
+                  tabindex="0"
+                  role="button"
                   ref="menuitem"
                 >
               {% endif %}
@@ -169,7 +172,14 @@
               </div>
               <div id="submenu-{{ forloop.index }}" class="header-dropdown">
                 <div class="dropdown-header">
-                  <div class="dropdown-header-left" onclick="closeMenu({{ forloop.index }})">
+                  <div
+                    class="dropdown-header-left"
+                    onclick="closeMenu({{ forloop.index }})"
+                    onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); closeMenu({{ forloop.index }}); }"
+                    tabindex="0"
+                    role="button"
+                    aria-label="Close menu"
+                  >
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none">
                       <g clip-path="url(#clip0_4030_59197)">
                         <path d="M15.625 4.375L4.375 15.625" stroke="#F9F9F7" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -716,12 +726,24 @@
     menu.style.maxHeight = menu.scrollHeight + 'px';
     back.style.display = 'block';
     document.body.style.overflow = "hidden";
+    
+    // Accessibility: Track trigger element and automatically move focus to CLOSE button
+    window.lastActiveMenuTrigger = document.activeElement;
+    setTimeout(() => {
+      const closeBtn = menu.querySelector('.dropdown-header-left');
+      if (closeBtn) closeBtn.focus();
+    }, 100);
   };
   const closeMenu = (num) => {
     const menu = document.querySelector(`#submenu-${num}`);
     const back = document.querySelector(`#header-dropdown-back-${num}`);
     menu.style.maxHeight = 0;
     back.style.display = 'none';
-    document.body.style.overflow = ""
+    document.body.style.overflow = "";
+    
+    // Accessibility: Restore focus back to the menu item that triggered it
+    if (window.lastActiveMenuTrigger) {
+      window.lastActiveMenuTrigger.focus();
+    }
   };
 </script>
