@@ -1703,3 +1703,11 @@ aside {
   .xz-product-card .xz-card-atc:hover { background: var(--xz-accent, #FFD380); transform: none; }
   .xz-product-card .xz-card-promo-text { font-size: 12px; }
 }
+
+/* === Keyboard Focus Outline Overrides (WCAG 2.1 AA Compliance) === */
+header .menu-list__link:focus-visible,
+header .dropdown-header-left:focus-visible {
+  outline: 2px solid var(--xz-accent, #FFD380) !important;
+  outline-offset: 4px !important;
+  border-radius: 4px;
+}
